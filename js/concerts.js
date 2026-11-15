@@ -98,7 +98,7 @@ SYIA, Kanade
 SYIA, Moeka, Kanade
 
 12月25日（金） 18:20～18:50
-SYIA, Kanade
+SYIA, Fumio
 
 ※雨天・荒天の場合は中止となることがあります。
 
