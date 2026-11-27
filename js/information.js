@@ -32,7 +32,7 @@ window.SYIA_INFORMATION = [
       '11/28（土）18:00〜19:00　100BANCH（東京都渋谷区渋谷3-27-1）\n' +
       'Listen to the Painting／ライブ＋絵画を聴く音声ガイド体験　[参加フォーム](https://docs.google.com/forms/d/e/1FAIpQLSf0sD5RV8oLNxYMkAP7YX2W0XOWYwlHeA9png0hFpC0zaabbQ/viewform)\n' +
       '\n' +
-      'いずれも入場無料・予約不要です。チラシ・プログラムは[公演ページ](concert/debussy2026)をご覧ください。',
+      'いずれも入場無料です。チラシ・プログラムは[公演ページ](concert/debussy2026)をご覧ください。',
     link: 'concert/debussy2026'
   },
 ];
