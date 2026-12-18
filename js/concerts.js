@@ -79,13 +79,7 @@ window.SYIA_CONCERTS = [
 12月12日（土） 18:20～18:50
 SYIA, Fumio
 
-12月13日（日） 18:20～18:50
-SYIA, Fumio
-
 12月19日（土） 18:20～18:50
-SYIA, Anno, Jun, Hikari
-
-12月20日（日） 18:20～18:50
 SYIA, Anno, Jun, Hikari
 
 12月22日（火） 18:20～18:50
