@@ -1,0 +1,49 @@
+/* ====== Galaxy around the home page violin (js/galaxy.js) ====== */
+
+/* over a star (browsers without the custom cursor; js/cursor.js hides the normal one) */
+.hero.is-star{cursor:pointer}
+
+/* the label beside a chosen star */
+.galaxy-card{
+  position:absolute;top:0;left:0;z-index:2;
+  width:max-content;max-width:min(286px,calc(100vw - 32px));padding:13px 17px 14px;
+  border:1px solid rgba(196,206,255,.2);border-radius:2px;
+  background:linear-gradient(160deg,rgba(18,22,66,.66),rgba(8,9,32,.74));
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  color:var(--hero-ink);text-decoration:none;
+  opacity:0;visibility:hidden;pointer-events:none;will-change:transform,opacity;
+  transition:opacity .28s ease,visibility 0s .28s
+}
+.galaxy-card.is-on{opacity:1;visibility:visible;transition:opacity .5s cubic-bezier(.2,.7,.2,1) .1s,visibility 0s}
+.galaxy-card.is-touch{pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.galaxy-card>span{display:block;opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform 0s .28s}
+.galaxy-card.is-on>span{opacity:1;transform:none;transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.galaxy-card.is-on>span:nth-child(1){transition-delay:.14s}
+.galaxy-card.is-on>span:nth-child(2){transition-delay:.2s}
+.galaxy-card.is-on>span:nth-child(3){transition-delay:.26s}
+.galaxy-card.is-on>span:nth-child(4){transition-delay:.34s}
+.galaxy-card>span:empty{display:none}
+
+.galaxy-card__date{font-family:var(--hero-en);font-size:14px;line-height:1.3;letter-spacing:.05em;color:var(--hero-mute)}
+.galaxy-card__title{margin-top:5px;font-family:var(--hero-jp);font-size:13.5px;line-height:1.7;letter-spacing:.05em}
+.galaxy-card__venue{margin-top:4px;font-family:var(--hero-jp);font-size:11px;line-height:1.6;letter-spacing:.06em;color:var(--hero-mute)}
+.galaxy-card__links{
+  margin-top:10px;padding-top:8px;border-top:1px solid rgba(196,206,255,.13);
+  font-family:var(--hero-jp);font-size:10.5px;line-height:1.5;letter-spacing:.1em;color:rgba(188,200,255,.82)
+}
+/* a page of the site: its name in the menu's italic, warm like its star */
+.galaxy-card.is-page{border-color:rgba(255,212,150,.24)}
+.galaxy-card.is-page .galaxy-card__title{margin-top:0;font-family:var(--hero-en);font-style:italic;font-size:23px;line-height:1.15;letter-spacing:.01em}
+.galaxy-card.is-page .galaxy-card__links{color:rgba(255,218,166,.82);border-top-color:rgba(255,212,150,.15)}
+
+@media only screen and (max-width:768px){
+  .galaxy-card{max-width:256px;padding:10px 14px 11px}
+  .galaxy-card__date{font-size:13px}
+  .galaxy-card__title{margin-top:3px;font-size:12.5px;line-height:1.6}
+  .galaxy-card__venue{margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .galaxy-card__links{margin-top:7px;padding-top:6px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .galaxy-card,.galaxy-card.is-on,.galaxy-card>span,.galaxy-card.is-on>span{transition:none;transform:none}
+}

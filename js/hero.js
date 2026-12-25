@@ -6,6 +6,8 @@
  * dragging turns it all the way round, click sends a ripple.
  * Touching it makes sound (js/violin-sound.js): strings, body and head each answer in their own way,
  * changing with where they are touched and how fast.
+ * js/galaxy.js, loaded before this file, draws a galaxy around it on the same canvas (the lines marked "galaxy:").
+ * Without that file the violin is drawn alone.
  */
 (function () {
   'use strict';
@@ -931,6 +933,8 @@
     else if (hd) for (j = 0; j < 3; j++) bellAt(hd.y - j * 14, 500, x, y - j * 6, j * .09);
   }
 
+  var galaxy = window.SYIA_GALAXY, gs = null;   // galaxy: the module (js/galaxy.js), if it was loaded before this file
+
   // ========================================
   // Frame
   // ========================================
@@ -976,6 +980,12 @@
     glow.addColorStop(.6, 'rgba(40,56,160,' + (.08 * settle) + ')');
     glow.addColorStop(1, 'rgba(40,56,160,0)');
     ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+    if (galaxy) {   // galaxy: things behind the violin
+      gs = { ctx: ctx, t: t, dt: dt, W: W, H: H, OX: OX, OY: OY, SC: SC, th: th, cT: cT, sT: sT, mobile: mobile, reduceMotion: reduceMotion,   // galaxy:
+        sprite: sprite, px: px, py: py, active: active, dragging: dragging, bodyY: (BODY_TOP + BODY_BOTTOM) / 2 };   // galaxy: (px, py, active: the pointer; bodyY: middle of the body, mm)
+      galaxy.behind(gs);   // galaxy:
+    }   // galaxy:
 
     var drawn = ease(t / 1.2), k, i, e;
 
@@ -1096,6 +1106,8 @@
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }
 
+    if (galaxy) galaxy.front(gs);   // galaxy: things in front of the violin
+
     if (mobile) {
       var f0 = Math.min(OY + FIG_BOTTOM * SC, H * .86), fade = ctx.createLinearGradient(0, f0, 0, H);
       fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)');
@@ -1128,6 +1140,7 @@
   function canvasPoint(e) { var r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   hero.addEventListener('pointermove', function (e) {
     var p = canvasPoint(e);
+    if (galaxy && galaxy.holds(e)) { tt0 = -1; return; }   // galaxy: on a star the violin stays silent
     touchMove(p[0], p[1], e.timeStamp || performance.now());
   }, { passive: true });
   hero.addEventListener('pointerleave', function () { tt0 = -1; inFHole = false; onPeg = -1; });
@@ -1135,16 +1148,19 @@
     if (e.target.closest && e.target.closest('a, button')) return;
     var p = canvasPoint(e);
     tx0 = p[0]; ty0 = p[1]; tt0 = e.timeStamp || performance.now(); resetSides(p[0], p[1]);
+    if (galaxy && galaxy.holds(e)) return;   // galaxy: a click on a star does not knock on the violin
     if (e.pointerType === 'touch') { tapX = p[0]; tapY = p[1]; tapAt = tt0; } else touchDown(p[0], p[1], false);
   }, { passive: true });
   hero.addEventListener('pointerup', function (e) {
     if (e.pointerType !== 'touch' || tapAt < 0) return;
     var p = canvasPoint(e);
+    if (galaxy && galaxy.hit(tapX, tapY)) { tapAt = -1; return; }   // galaxy: nor does a tap on one
     if ((e.timeStamp || performance.now()) - tapAt < 500 && Math.hypot(p[0] - tapX, p[1] - tapY) < 12) touchDown(tapX, tapY, true);
     tapAt = -1;
   }, { passive: true });
   hero.addEventListener('pointercancel', function () { tapAt = -1; tt0 = -1; });
 
+  if (galaxy && reduceMotion) galaxy.redraw = function () { sparks.length = 0; frame(99); };   // galaxy: a still picture, drawn again when a star is chosen
   if (reduceMotion) {
     frame(99); setReady();
     window.addEventListener('resize', function () { layout(); frame(99); });
