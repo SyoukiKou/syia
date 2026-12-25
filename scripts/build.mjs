@@ -14,10 +14,12 @@
  *   node scripts/build.mjs
  * Vercel でもデプロイのたびに自動で実行されます（vercel.json の buildCommand）。
  * そのときは --out public を付けて、公開するファイル一式を public/ にコピーします（Vercel は public/ を公開します）。
+ * 公開されるのは、すぐ下の PUBLISHED_FOLDERS・PUBLISHED_FILES に書いたものと、いちばん上の階層にある .html だけです。
+ * それ以外（メモ、下書き、元データなど）は、このフォルダに置いても公開されません。
  * 書き出されたところは手で直さず、js/concerts.js・js/information.js か、このファイルを直してください。
  */
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, unlinkSync, existsSync, rmSync, cpSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
@@ -26,6 +28,10 @@ const SITE = 'https://syiaviolin.com';
 const TITLE_SUFFIX = ' | SYIA（しあ）ヴァイオリニスト';
 const DEFAULT_IMAGE = 'images/ogp.jpg';
 const HOME_LATEST = 2;   // concerts shown on the home page
+// What --out copies into the published folder: these folders (with everything in them), these files,
+// and every .html page at the root. Anything else in the project folder is not published.
+const PUBLISHED_FOLDERS = ['css', 'js', 'images', 'concert'];
+const PUBLISHED_FILES = ['robots.txt', 'sitemap.xml', 'syia_sign.png'];   // syia_sign.png: a slide in the menu
 const GENERATED = '<!-- This file is made by scripts/build.mjs from concert.html and js/concerts.js. Do not edit it by hand. -->';
 
 const read = (file) => readFileSync(join(ROOT, file), 'utf8');
@@ -391,22 +397,30 @@ write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
 for (const w of warnings) console.warn('  ⚠ ' + w);
 console.log(written ? `Done: ${written} file(s) updated.` : 'Done: everything was already up to date.');
 
-// --out <folder> (Vercel): copy the site into one folder to publish, leaving out what is not part of the site
+// --out <folder> (Vercel): copy the site into one folder to publish. Only what PUBLISHED_FOLDERS, PUBLISHED_FILES
+// and the root's .html pages name is copied, so a file that is merely put in the project folder does not go public.
+// (api/ holds Vercel Functions, the contact form; Vercel runs them from the project root, so they are not copied.)
 const outAt = process.argv.indexOf('--out');
 if (outAt > 0) {
   const outName = process.argv[outAt + 1];
   if (!outName || !/^[A-Za-z0-9_-]+$/.test(outName)) throw new Error('--out には公開用フォルダの名前を付けてください（例: --out public）');
-  const NOT_PUBLISHED = new Set([outName, '.git', '.github', '.vercel', '.gitignore', '.vercelignore', '.DS_Store',
-    'node_modules', 'scripts', 'reference', 'README.md', 'vercel.json', 'package.json', 'package-lock.json',
-    'api']); // api/ holds Vercel Functions (the contact form); Vercel runs them from the project root, so they are not published as files
+  if (PUBLISHED_FOLDERS.includes(outName)) throw new Error(`--out ${outName}: 公開するフォルダと同じ名前は使えません`);
   const out = join(ROOT, outName);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out);
-  let copied = 0;
-  for (const name of readdirSync(ROOT)) {
-    if (NOT_PUBLISHED.has(name)) continue;
-    cpSync(join(ROOT, name), join(out, name), { recursive: true, filter: (src) => !src.endsWith('/.DS_Store') });
-    copied++;
+  const copied = [], leftOut = [];
+  for (const entry of readdirSync(ROOT, { withFileTypes: true })) {
+    const name = entry.name;
+    if (name === outName || name.startsWith('.') || name === 'node_modules') continue;
+    const wanted = entry.isDirectory() ? PUBLISHED_FOLDERS.includes(name)
+      : entry.isFile() && (PUBLISHED_FILES.includes(name) || name.endsWith('.html'));
+    if (!wanted) { leftOut.push(name); continue; }
+    cpSync(join(ROOT, name), join(out, name), { recursive: true, filter: (src) => !basename(src).startsWith('.') });
+    copied.push(name);
   }
-  console.log(`Copied the site (${copied} top-level items) into ${outName}/ for publishing.`);
+  for (const name of [...PUBLISHED_FOLDERS, ...PUBLISHED_FILES]) {
+    if (!copied.includes(name)) throw new Error(`公開するはずの ${name} が見つかりません（scripts/build.mjs の PUBLISHED_FOLDERS / PUBLISHED_FILES）`);
+  }
+  console.log(`Copied the site (${copied.length} top-level items) into ${outName}/ for publishing.`);
+  if (leftOut.length) console.log(`Not published: ${leftOut.join(', ')}`);
 }

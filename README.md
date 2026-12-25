@@ -53,7 +53,7 @@ The harmony is G major, which holds all four open strings (G D A E), moving slow
 
 1. Put the images in `images/` and add or edit the concert in `js/concerts.js` (news goes in `js/information.js`)
 2. Run `node scripts/build.mjs`. It writes the concert list in `concert.html`, every concert's page `concert/<id>.html`, the news list in `information.html`, the two latest concerts on the home page (`index.html`) and `sitemap.xml`, and removes the page of a concert that was taken out. Running it again changes nothing
-3. Commit and push. Vercel runs the same script on every deploy (`node scripts/build.mjs --out public`, `buildCommand` in `vercel.json`), so the published site is up to date even if step 2 was forgotten. With `--out public` the script also copies the site into `public/`, the folder Vercel publishes (`outputDirectory`); `scripts/`, `api/`, `README.md` and `vercel.json` are left out (Vercel runs `api/` as functions from the project root). `public/` is only made on Vercel and is not committed (`.gitignore`)
+3. Commit and push. Vercel runs the same script on every deploy (`node scripts/build.mjs --out public`, `buildCommand` in `vercel.json`), so the published site is up to date even if step 2 was forgotten. With `--out public` the script also copies the site into `public/`, the folder Vercel publishes (`outputDirectory`). Only what the script lists is copied: the folders `css/`, `js/`, `images/` and `concert/` (with everything in them), `robots.txt`, `sitemap.xml`, `syia_sign.png`, and every `.html` page at the root (`PUBLISHED_FOLDERS` and `PUBLISHED_FILES` at the top of `scripts/build.mjs`). Anything else in the project folder — `scripts/`, `api/`, `README.md`, `vercel.json`, `syia.png`, or a note or draft that is merely put there — is not published; the build log lists what was left out (`Not published: …`). To publish a new file or folder at the root that is not an `.html` page, add its name to those lists (Vercel runs `api/` as functions from the project root). `public/` is only made on Vercel and is not committed (`.gitignore`)
 
 The parts the script writes sit between `<!-- build:… -->` and `<!-- /build:… -->` comments; edit `js/concerts.js`, `js/information.js` or `scripts/build.mjs` rather than those parts. Everything else in `concert.html` (header, menu, footer) is the template for the concert pages. The script needs only Node.js (no packages).
 
@@ -110,7 +110,7 @@ images/                 — All images, in one flat folder (concert images re-sa
   ├── ogp.jpg           — Share image for social media and search (1200×630, cropped from syia.png)
   ├── favicon.svg       — Site icon: the home page violin glowing on a night-sky tile
   └── favicon.png (32 px), apple-touch-icon.png (180 px) — PNG copies of favicon.svg for older browsers and iOS
-syia.png                — Original full-resolution artist photo (2.6 MB; not used by the pages)
+syia.png                — Original full-resolution artist photo (2.6 MB; not used by the pages and not published)
 robots.txt              — Lets search engines crawl everything and points them to the sitemap
 sitemap.xml             — The list of pages for search engines, made by scripts/build.mjs (every .html page at the root except 404.html and noindex pages, plus every concert)
 reference/              — Reference files from original sites (not deployed)
